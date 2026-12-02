@@ -15,6 +15,7 @@ import ssl
 
 from dabax.common_tools import calculate_f0_from_f0coeff, f0_interpolate_coefficients
 from dabax.common_tools import atomic_symbols, atomic_names, atomic_number
+from dabax.dabax_files import dabax_f1f2_base_file
 from dabax.common_tools import parse_formula
 
 # Opener used only for the DABAX downloads, with an "unverified" SSL context for HTTPS.
@@ -459,13 +460,14 @@ class DabaxBase(object):
                                                             filename=filename)
         # energy
         energy_in_eV = data[0,:].copy()
-        if filename == 'f1f2_asf_Kissel.dat' or \
-            filename == 'f1f2_Chantler.dat':
+        base_file = dabax_f1f2_base_file(filename)
+        if base_file == 'f1f2_asf_Kissel.dat' or \
+            base_file == 'f1f2_Chantler.dat':
             if self.verbose(): print('f1f2_extract: Changing Energy from keV to eV for DABAX file '+filename)
             energy_in_eV *= 1e3
 
         # f1f2
-        if filename == 'f1f2_asf_Kissel.dat':
+        if base_file == 'f1f2_asf_Kissel.dat':
             f1 = data[4,:].copy()
             f2 = numpy.abs(data[1,:].copy())
         else:

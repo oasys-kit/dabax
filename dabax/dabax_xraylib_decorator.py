@@ -11,6 +11,7 @@ from dabax.common_tools import atomic_symbols, atomic_number
 from dabax.common_tools import bragg_metrictensor
 from dabax.common_tools import calculate_f0_from_f0coeff
 from dabax.dabax_base import Functions as BaseFunctions, DabaxBase
+from dabax.dabax_files import dabax_f1f2_total
 
 class Functions(BaseFunctions):
     """Extended function-type registry adding NIST compound data support."""
@@ -1025,7 +1026,9 @@ class DabaxXraylibDecorator(object):
         """
         symbol = self.AtomicNumberToSymbol(Z)
         f1, f2 = self.f1f2_interpolate(symbol, energy*1e3)
-        if self.get_file_f1f2() in ['f1f2_Windt.dat','f1f2_Henke.dat','f1f2_EPDL97.dat','f1f2_Chantler.dat','f1f2_asf_Kissel.dat']:
+        # f1 is tabulated as the total f1 = Z + f' in these tables and in the files derived from them
+        # (e.g. f1f2_WindtWithCompton.dat): subtract Z
+        if dabax_f1f2_total(self.get_file_f1f2()):
             f1 -= Z
         f2 *= -1.0
         return f1,f2
